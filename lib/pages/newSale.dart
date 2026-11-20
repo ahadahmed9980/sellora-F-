@@ -188,42 +188,42 @@ class Newsale extends StatelessWidget {
                     ),
                     const SizedBox(height: AppTheme.spacingXXXL),
                     //button
-                    Container(
-                      height: 40,
-                      width: double.infinity,
-                      padding: AppTheme.screenPadding,
-                      decoration: BoxDecoration(
-                        color: AppColors.ambientOrb,
-                        borderRadius: BorderRadius.circular(
-                          AppDimensions.radiusXL,
-                        ),
-                        border: Border.all(
-                          color: AppColors.border,
-                          width: AppDimensions.borderWidth,
-                        ),
-                        boxShadow: AppTheme.cardShadow,
-                      ),
-                      child: controller.quantity == 0 ?
-                      GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: (){
-                          Row(mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.add_outlined, color: AppColors.primary),
-                          SizedBox(width: 5),
-                          Text(
-                            "Add",
-                            style: AppTheme.bodyLarge.copyWith(
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.bold
-                            ),
-                          ),
-                        ],
-                      );
-                        },
-                      ) 
-                    ):
-                    // now quantity will appear if someone click on add button 
+                    // Container(
+                    //   height: 40,
+                    //   width: double.infinity,
+                    //   padding: AppTheme.screenPadding,
+                    //   decoration: BoxDecoration(
+                    //     color: AppColors.ambientOrb,
+                    //     borderRadius: BorderRadius.circular(
+                    //       AppDimensions.radiusXL,
+                    //     ),
+                    //     border: Border.all(
+                    //       color: AppColors.border,
+                    //       width: AppDimensions.borderWidth,
+                    //     ),
+                    //     boxShadow: AppTheme.cardShadow,
+                    //   ),
+                    //   child: controller.quantity == 0 ?
+                    //   GestureDetector(
+                    //     behavior: HitTestBehavior.opaque,
+                    //     onTap: (){
+                    //       Row(mainAxisAlignment: MainAxisAlignment.center,
+                    //     children: [
+                    //       Icon(Icons.add_outlined, color: AppColors.primary),
+                    //       SizedBox(width: 5),
+                    //       Text(
+                    //         "Add",
+                    //         style: AppTheme.bodyLarge.copyWith(
+                    //           color: AppColors.primary,
+                    //           fontWeight: FontWeight.bold
+                    //         ),
+                    //       ),
+                    //     ],
+                    //   );
+                    //     },
+                    //   ) 
+                    // ):
+                    // // now quantity will appear if someone click on add button 
                  
                   ],
                 ),

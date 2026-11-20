@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_instance/src/extension_instance.dart';
+import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
+import 'package:get/get_utils/src/get_utils/get_utils.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sellora/controller/signin.controller.dart';
 import 'package:sellora/utils/theme/app_colors.dart';
 import 'package:sellora/utils/theme/app_theme.dart';
 import 'package:sellora/utils/theme/app_typography.dart';
+import 'package:sellora/widgets/buttons/button.dart';
 import 'package:sellora/widgets/formfield.dart';
 import 'package:sellora/widgets/buttons/socialbutton.dart';
 
@@ -145,62 +148,75 @@ class Signin extends StatelessWidget {
         ),
         boxShadow: AppTheme.cardShadow,
       ),
-      child: Column(
-        children: [
-          // Full Name
+      child: Form(
+        key: controller.formKey,
+        child: Column(
+          children: [
+            // Email Address
+            DynamicTextFormField(
+              controller: controller.emailController,
+              prefixIcon: Icons.email_outlined,
+              labelText: "Email Address",
+              hintText: "mayaluna@boutique.com",
+              keyboardType: TextInputType.emailAddress,
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return "Enter Email";
+                }
+                if (!GetUtils.isEmail(value.trim())) {
+                  return "Enter correct email";
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: AppTheme.spacingMD),
 
-          // Email Address
-          DynamicTextFormField(
-            controller: controller.emailController,
-            prefixIcon: Icons.email_outlined,
-            labelText: "Email Address",
-            hintText: "mayaluna@boutique.com",
-            keyboardType: TextInputType.emailAddress,
-          ),
-          // const SizedBox(height: AppTheme.spacingMD),
+            // Password
+            DynamicTextFormField(
+              controller: controller.passwordController,
+              prefixIcon: Icons.lock_outline,
+              labelText: "Password",
+              hintText: "******",
+              isPassword: true,
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return "Password required";
+                }
+                if (value.length < 6) {
+                  return "Password should be atleat 6 character";
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: AppTheme.spacingMD),
 
-          // Password
-          DynamicTextFormField(
-            controller: controller.passwordController,
-            prefixIcon: Icons.lock_outline,
-            labelText: "Password",
-            hintText: "******",
-            isPassword: true,
-          ),
-          const SizedBox(height: AppTheme.spacingMD),
+            // Sign In Button
+            Builder(
+              builder: (context) =>
+                  customButton(context, "Sign In", () => controller.login()),
+            ),
+            const SizedBox(height: AppTheme.spacingXXL),
 
-  
-  
+            // "or continue with" Divider
+            buildOrDivider(),
+            const SizedBox(height: AppTheme.spacingLG),
 
-          // Create Account Button
-          ElevatedButton(
-            onPressed: () {
-              // Sign up action
-            
-            },
-            child: Text('Sign In'),
-          ),
-          const SizedBox(height: AppTheme.spacingXXL),
+            // Continue with Google Button
+            buildSocialButton(
+              text: "Continue with Google",
+              iconPath: "assets/images/google.png",
+              onTap: () {},
+            ),
+            const SizedBox(height: AppTheme.spacingMD),
 
-          // "or continue with" Divider
-          buildOrDivider(),
-          const SizedBox(height: AppTheme.spacingLG),
-
-          // Continue with Google Button
-          buildSocialButton(
-            text: "Continue with Google",
-            iconPath: "assets/images/google.png",
-            onTap: () {},
-          ),
-          const SizedBox(height: AppTheme.spacingMD),
-
-          // Continue with Apple Button
-          buildSocialButton(
-            text: "Continue with Apple",
-            iconPath: "assets/images/apple.png",
-            onTap: () {},
-          ),
-        ],
+            // Continue with Apple Button
+            buildSocialButton(
+              text: "Continue with Apple",
+              iconPath: "assets/images/apple.png",
+              onTap: () {},
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -22,7 +22,7 @@ import 'package:sellora/pages/signup.dart';
 import 'package:sellora/pages/splashscreen.dart';
 
 final GoRouter appRouter = GoRouter(
-  initialLocation: '/setup1',
+  initialLocation: '/signin',
   routes: [
     GoRoute(
       path: '/splash',
