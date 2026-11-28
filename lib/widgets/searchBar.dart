@@ -5,9 +5,9 @@ import 'package:sellora/utils/theme/app_theme.dart';
 import 'package:sellora/utils/theme/app_typography.dart';
 
 class CustomSearchbar extends StatelessWidget {
-  String hinttext;
-  TextEditingController controller;
-  CustomSearchbar({
+  final String hinttext;
+  final TextEditingController controller;
+  const CustomSearchbar({
     super.key,
     required this.hinttext,
     required this.controller,

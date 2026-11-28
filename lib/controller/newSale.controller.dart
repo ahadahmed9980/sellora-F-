@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:sellora/models/cartModel.dart';
+import 'package:sellora/models/product_sale_listModel.dart';
 import 'package:sellora/models/setupCategoryModel.dart';
 
 class Newsalecontroller extends GetxController {
   final TextEditingController searchController = TextEditingController();
   final RxInt selectedIndex = 0.obs;
   RxInt quantity = 0.obs;
+
 
   // product  list controller
   final RxList<CategoryItemCount> setupCategories = <CategoryItemCount>[
@@ -16,3 +19,63 @@ class Newsalecontroller extends GetxController {
     CategoryItemCount(title: "Others", count: 1),
   ].obs;
 }
+// cart items 
+final RxList<CartItem> cartItems = <CartItem>[].obs;
+
+  var products = <SaleProductItem>[
+    SaleProductItem(
+      id: '1',
+      sku: 'BEV-001',
+      name: 'Coca Cola 1.5L',
+      category: 'Beverages',
+      price: 220,
+      stockCount: 24,
+      imageUrl: 'assets/images/coke.png',
+    ),
+    SaleProductItem(
+      id: '2',
+      sku: 'SNK-001',
+      name: 'Lays Classic Salted...',
+      category: 'Snacks',
+      price: 110,
+      stockCount: 18,
+      imageUrl: 'assets/images/lays.png',
+    ),
+    SaleProductItem(
+      id: '3',
+      sku: 'DRY-001',
+      name: "Olper's Milk 1L",
+      category: 'Dairy',
+      price: 290,
+      stockCount: 3,
+      imageUrl: 'assets/images/olpers.png',
+    ),
+    SaleProductItem(
+      id: '4',
+      sku: 'BKR-001',
+      name: 'Dawn White Bread Lg',
+      category: 'Bakery',
+      price: 180,
+      stockCount: 0,
+      imageUrl: 'assets/images/bread.png',
+    ),
+    SaleProductItem(
+      id: '5',
+      sku: 'GRC-001',
+      name: 'National Tomato Ketchup',
+      category: 'Grocery',
+      price: 250,
+      stockCount: 45,
+      imageUrl: 'assets/images/ketchup.png',
+    ),
+    SaleProductItem(
+      id: '6',
+      sku: 'BEV-002',
+      name: 'Nestle Pure Life 1.5L',
+      category: 'Beverages',
+      price: 90,
+      stockCount: 32,
+      imageUrl: 'assets/images/water.png',
+    ),
+  ].obs;
+
