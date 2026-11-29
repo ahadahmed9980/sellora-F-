@@ -9,7 +9,6 @@ class Newsalecontroller extends GetxController {
   final RxInt selectedIndex = 0.obs;
   RxInt quantity = 0.obs;
 
-
   // product  list controller
   final RxList<CategoryItemCount> setupCategories = <CategoryItemCount>[
     CategoryItemCount(title: "All", count: 1),
@@ -18,9 +17,9 @@ class Newsalecontroller extends GetxController {
     CategoryItemCount(title: "Grocery", count: 1),
     CategoryItemCount(title: "Others", count: 1),
   ].obs;
-}
-// cart items 
-final RxList<CartItem> cartItems = <CartItem>[].obs;
+
+  // cart items
+  final RxList<CartItem> cartItems = <CartItem>[].obs;
 
   var products = <SaleProductItem>[
     SaleProductItem(
@@ -79,3 +78,23 @@ final RxList<CartItem> cartItems = <CartItem>[].obs;
     ),
   ].obs;
 
+  // add to cart section
+  void addtoCart(SaleProductItem product) {
+    final existingIndex = cartItems.indexWhere(
+      (item) => item.sku == product.sku,
+    );
+    if (existingIndex != -1) {
+      final item = cartItems[existingIndex];
+      item.updateQuantity(item.quantity + 1);
+      cartItems.refresh();
+    } else {
+      cartItems.add(
+        CartItem(
+          sku: product.sku,
+          name: product.name,
+          pricePerUnit: product.price,
+        ),
+      );
+    }
+  }
+}

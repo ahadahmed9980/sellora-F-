@@ -82,7 +82,29 @@ class Newsale extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: AppTheme.spacingLG),
+              Obx(() {
+                return GridView.builder(
+                  shrinkWrap: true,
 
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 10.0,
+                    mainAxisSpacing: 10.0,
+                    childAspectRatio: 0.72,
+                  ),
+                  itemCount: controller.products.length,
+                  itemBuilder: (context, index) {
+                    final productDetail = controller.products[index];
+                    return build_product_item(
+                      productDetail.category,
+                      productDetail.price.toString(),
+                      productDetail.stockCount.toString(),
+                      productDetail.name,
+                      () => controller.addtoCart(productDetail),
+                    );
+                  },
+                );
+              }),
             ],
           ),
         ),
@@ -96,10 +118,10 @@ Widget build_product_item(
   String price,
   String stock,
   String title,
+  VoidCallback onAdd,
 ) {
+  final controller = Get.find<Newsalecontroller>();
   return Container(
-    // height: 200,
-    width: 250,
     padding: AppTheme.cardPadding,
     decoration: BoxDecoration(
       color: AppColors.cardSurface,
@@ -163,10 +185,10 @@ Widget build_product_item(
                 ),
                 //stock
                 child: Text(
-                  stock,
+                  "${stock} in stock",
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTheme.bodySmall.copyWith(
+                  style: AppTheme.badge.copyWith(
                     fontWeight: FontWeight.w900,
                     color: AppColors.textPrimary,
                   ),
@@ -184,19 +206,19 @@ Widget build_product_item(
         ),
         const SizedBox(height: AppTheme.spacingXS),
         Text(
-         title,
+          title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: AppTheme.h2.copyWith(fontWeight: FontWeight.w900),
         ),
         const SizedBox(height: AppTheme.spacingXS),
         Text(
-         price,
+          "Rs. ${price}",
           overflow: TextOverflow.ellipsis,
           maxLines: 1,
           style: AppTheme.h1.copyWith(fontWeight: FontWeight.w900),
         ),
-        const SizedBox(height: AppTheme.spacingXXXL),
+        const SizedBox(height: AppTheme.spacingLG),
         //button
         Container(
           height: 40,
@@ -213,7 +235,10 @@ Widget build_product_item(
           ),
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: () {},
+            onTap: () {
+              onAdd();
+              print(controller.cartItems.map((e) => e.toMap()).toList());
+            },
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
