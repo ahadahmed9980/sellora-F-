@@ -78,6 +78,16 @@ class Newsalecontroller extends GetxController {
     ),
   ].obs;
 
+  // get quantity sku from cart items
+  int getQuantityBySku(String sku) {
+    final index = cartItems.indexWhere((item) => item.sku == sku);
+    if (index == -1) {
+      return 0;
+    } else {
+      return cartItems[index].quantity;
+    }
+  }
+
   // add to cart section
   void addtoCart(SaleProductItem product) {
     final existingIndex = cartItems.indexWhere(
@@ -96,5 +106,45 @@ class Newsalecontroller extends GetxController {
         ),
       );
     }
+  }
+
+  void decreaseQuantity(SaleProductItem product) {
+    final existingIndex = cartItems.indexWhere(
+      (item) => item.sku == product.sku,
+    );
+    if (existingIndex == -1) return;
+    final item = cartItems[existingIndex];
+    if (item.quantity > 1) {
+      item.updateQuantity(item.quantity - 1);
+      cartItems.refresh();
+    } else {
+      cartItems.removeAt(existingIndex);
+    }
+  }
+}
+// bottom modewl
+
+class CartBottomSheet extends StatelessWidget {
+  const CartBottomSheet({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 300,
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(25),
+        ),
+      ),
+      child: const Center(
+        child: Text(
+          "Cart Summary",
+          style: TextStyle(fontSize: 22),
+        ),
+      ),
+    );
   }
 }

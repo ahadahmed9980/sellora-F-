@@ -10,9 +10,7 @@ import 'package:sellora/widgets/searchBar.dart';
 
 class Newsale extends StatelessWidget {
   Newsale({super.key});
-  final Newsalecontroller controller = Get.isRegistered<Newsalecontroller>()
-      ? Get.find<Newsalecontroller>()
-      : Get.put(Newsalecontroller());
+  final controller = Get.find<Newsalecontroller>();
 
   @override
   Widget build(BuildContext context) {
@@ -20,17 +18,13 @@ class Newsale extends StatelessWidget {
       backgroundColor: AppColors.surfaceBackground,
       appBar: buildAppBar(context, 'New Sale', "Create new sale"),
       body: SafeArea(
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
+        child: Container(
           padding: AppTheme.screenPadding,
-          scrollDirection: Axis.vertical,
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
             children: [
               const SizedBox(height: AppTheme.spacingSM),
 
-              //custom search bar
+              // custom search bar
               CustomSearchbar(
                 hinttext: "Search products or SKU...",
                 controller: controller.searchController,
@@ -40,8 +34,7 @@ class Newsale extends StatelessWidget {
               Obx(() {
                 final selectedIdx = controller.selectedIndex.value;
                 return SizedBox(
-                  height:
-                      44, // chip ki height (ya thoda zyada, shadow ke liye 50)
+                  height: 44,
                   child: ListView.separated(
                     physics: const ClampingScrollPhysics(),
                     scrollDirection: Axis.horizontal,
@@ -56,7 +49,6 @@ class Newsale extends StatelessWidget {
                           title: controller.setupCategories[index].title,
                           count: controller.setupCategories[index].count,
                           isSelected: isSelected,
-                          // optional
                         ),
                       );
                     },
@@ -69,10 +61,9 @@ class Newsale extends StatelessWidget {
               const SizedBox(height: AppTheme.spacingLG),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-
                 children: [
                   Text("Products", style: AppTheme.bodyLarge),
-                  Spacer(),
+                  const Spacer(),
                   Text(
                     "Sorted by name",
                     style: AppTheme.bodyMedium.copyWith(
@@ -81,30 +72,85 @@ class Newsale extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: AppTheme.spacingLG),
-              Obx(() {
-                return GridView.builder(
-                  shrinkWrap: true,
-
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 10.0,
-                    mainAxisSpacing: 10.0,
-                    childAspectRatio: 0.72,
+              //products section
+              Expanded(
+                child: SingleChildScrollView(
+                  physics: const ScrollPhysics(),
+                  scrollDirection: Axis.vertical,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const SizedBox(height: AppTheme.spacingLG),
+                      Obx(() {
+                        // trigger rebuild when the cart changes
+                        controller.cartItems.length;
+                        return GridView.builder(
+                          shrinkWrap: true,
+                          physics: const ClampingScrollPhysics(),
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                crossAxisSpacing: 10.0,
+                                mainAxisSpacing: 10.0,
+                                childAspectRatio: 0.72,
+                              ),
+                          itemCount: controller.products.length,
+                          itemBuilder: (context, index) {
+                            final productDetail = controller.products[index];
+                            final qty = controller.getQuantityBySku(
+                              productDetail.sku,
+                            );
+                            return build_product_item(
+                              productDetail.category,
+                              productDetail.price.toString(),
+                              productDetail.stockCount.toString(),
+                              productDetail.name,
+                              qty,
+                              () => controller.addtoCart(productDetail),
+                              () => controller.decreaseQuantity(productDetail),
+                            );
+                          },
+                        );
+                      }),
+                    ],
                   ),
-                  itemCount: controller.products.length,
-                  itemBuilder: (context, index) {
-                    final productDetail = controller.products[index];
-                    return build_product_item(
-                      productDetail.category,
-                      productDetail.price.toString(),
-                      productDetail.stockCount.toString(),
-                      productDetail.name,
-                      () => controller.addtoCart(productDetail),
-                    );
-                  },
-                );
-              }),
+                ),
+              ),
+              Container(
+                height: 50,
+                width: double.infinity,
+                padding: AppTheme.screenPadding,
+
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(AppDimensions.radiusXL),
+                  border: Border.all(
+                    color: AppColors.border,
+                    width: AppDimensions.borderWidth,
+                  ),
+                  boxShadow: AppTheme.cardShadow,
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      height: 40,
+                      width: 40,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(100),
+                        border: Border.all(
+                          color: AppColors.ambientHaloRing,
+                          width: AppDimensions.borderWidth,
+                        ),
+                      ),
+                      child: Icon(
+                        Icons.shopping_bag_outlined,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
@@ -118,9 +164,13 @@ Widget build_product_item(
   String price,
   String stock,
   String title,
+  int quantity,
   VoidCallback onAdd,
+  VoidCallback onDecrease,
 ) {
   final controller = Get.find<Newsalecontroller>();
+  final bool isOutOfStock = (int.tryParse(stock) ?? 0) <= 0;
+  final bool isInCart = quantity > 0;
   return Container(
     padding: AppTheme.cardPadding,
     decoration: BoxDecoration(
@@ -220,41 +270,116 @@ Widget build_product_item(
         ),
         const SizedBox(height: AppTheme.spacingLG),
         //button
-        Container(
-          height: 40,
-          width: double.infinity,
-          padding: AppTheme.screenPadding,
-          decoration: BoxDecoration(
-            color: AppColors.ambientOrb,
-            borderRadius: BorderRadius.circular(AppDimensions.radiusXL),
-            border: Border.all(
-              color: AppColors.border,
-              width: AppDimensions.borderWidth,
+        if (isOutOfStock)
+          //outofstock
+          Container(
+            height: 40,
+            width: double.infinity,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AppColors.surfaceBackground,
+              borderRadius: BorderRadius.circular(AppDimensions.radiusXL),
+              border: Border.all(
+                color: AppColors.border,
+                width: AppDimensions.borderWidth,
+              ),
             ),
-            boxShadow: AppTheme.cardShadow,
-          ),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () {
-              onAdd();
-              print(controller.cartItems.map((e) => e.toMap()).toList());
-            },
+            child: Text(
+              "Unavailable",
+              style: AppTheme.bodyMedium.copyWith(
+                color: AppColors.textSecondary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          )
+        else if (!isInCart)
+          Container(
+            height: 40,
+            width: double.infinity,
+            padding: AppTheme.screenPadding,
+            decoration: BoxDecoration(
+              color: AppColors.ambientOrb,
+              borderRadius: BorderRadius.circular(AppDimensions.radiusXL),
+              border: Border.all(
+                color: AppColors.border,
+                width: AppDimensions.borderWidth,
+              ),
+              boxShadow: AppTheme.cardShadow,
+            ),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                onAdd();
+                print(controller.cartItems.map((e) => e.toMap()).toList());
+              },
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.add_outlined, color: AppColors.primary),
+                  SizedBox(width: 5),
+                  Text(
+                    "Add",
+                    style: AppTheme.bodyLarge.copyWith(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          )
+        else
+          Container(
+            height: 40,
+            width: double.infinity,
+            padding: AppTheme.screenPadding,
+            decoration: BoxDecoration(
+              color: AppColors.ambientOrb,
+              borderRadius: BorderRadius.circular(AppDimensions.radiusXL),
+              border: Border.all(
+                color: AppColors.border,
+                width: AppDimensions.borderWidth,
+              ),
+              boxShadow: AppTheme.cardShadow,
+            ),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Icon(Icons.add_outlined, color: AppColors.primary),
-                SizedBox(width: 5),
+                GestureDetector(
+                  onTap: onDecrease,
+                  child: Container(
+                    height: 28,
+                    width: 28,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(50),
+                    ),
+                    child: Icon(Icons.remove),
+                  ),
+                ),
+                //quantity
                 Text(
-                  "Add",
+                  "$quantity",
                   style: AppTheme.bodyLarge.copyWith(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                GestureDetector(
+                  onTap: onAdd,
+                  child: Container(
+                    height: 28,
+                    width: 28,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary,
+                      borderRadius: BorderRadius.circular(50),
+                    ),
+                    child: Icon(Icons.add, color: Colors.white),
                   ),
                 ),
               ],
             ),
           ),
-        ),
 
         // // now quantity will appear if someone click on add button
       ],
