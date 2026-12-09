@@ -85,6 +85,7 @@ class Newsale extends StatelessWidget {
                       Obx(() {
                         // trigger rebuild when the cart changes
                         controller.cartItems.length;
+
                         return GridView.builder(
                           shrinkWrap: true,
                           physics: const ClampingScrollPhysics(),
@@ -117,40 +118,103 @@ class Newsale extends StatelessWidget {
                   ),
                 ),
               ),
-              Container(
-                height: 50,
-                width: double.infinity,
-                padding: AppTheme.screenPadding,
-
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(AppDimensions.radiusXL),
-                  border: Border.all(
-                    color: AppColors.border,
-                    width: AppDimensions.borderWidth,
-                  ),
-                  boxShadow: AppTheme.cardShadow,
-                ),
-                child: Row(
+              //next page cart one
+              const SizedBox(height: AppTheme.spacingLG),
+              Obx(() {
+                return Stack(
                   children: [
                     Container(
-                      height: 40,
-                      width: 40,
+                      height: 54,
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(100),
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(
+                          AppDimensions.radiusXL,
+                        ),
                         border: Border.all(
-                          color: AppColors.ambientHaloRing,
+                          color: AppColors.border,
                           width: AppDimensions.borderWidth,
                         ),
+                        boxShadow: AppTheme.cardShadow,
                       ),
-                      child: Icon(
-                        Icons.shopping_bag_outlined,
-                        color: AppColors.primary,
+                      child: Row(
+                        children: [
+                          Container(
+                            height: 40,
+                            width: 40,
+                            decoration: BoxDecoration(
+                              color: AppColors.ambientHaloRing,
+                              borderRadius: BorderRadius.circular(100),
+                              border: Border.all(
+                                color: AppColors.ambientHaloRing,
+                                width: AppDimensions.borderWidth,
+                              ),
+                            ),
+                            child: Icon(
+                              Icons.shopping_bag_outlined,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                          //price
+                          const SizedBox(width: AppTheme.spacingSM),
+                          //price and items
+                          Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                "Rs.${controller.totalPrice.toString()}",
+                                style: AppTheme.h2,
+                              ),
+                              Text(
+                                "${controller.cartItems.length} items in cart",
+                                style: AppTheme.bodyMedium,
+                              ),
+                            ],
+                          ),
+                          //next page button
+                          Container(
+                            height: 20,
+                            width: 100,
+                            color: AppColors.ambientHaloRing,
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    //upprt cart count
+                    Positioned(
+                      left: 38,
+                      top: 3,
+                      child: Container(
+                        alignment: Alignment.center,
+                        height: 17,
+                        width: 17,
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          borderRadius: BorderRadius.circular(
+                            AppDimensions.radiusXL,
+                          ),
+                          border: Border.all(
+                            color: AppColors.border,
+                            width: AppDimensions.borderWidth,
+                          ),
+                          boxShadow: AppTheme.cardShadow,
+                        ),
+                        child: Text(
+                          controller.cartItems.length.toString(),
+                          style: AppTheme.navLabel.copyWith(
+                            color: AppColors.textOnPrimary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
                     ),
                   ],
-                ),
-              ),
+                );
+              }),
+              const SizedBox(height: AppTheme.spacingLG),
             ],
           ),
         ),
@@ -230,7 +294,9 @@ Widget build_product_item(
                   bottom: 5,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.cardGreenIcon,
+                  color: isOutOfStock
+                      ? AppColors.cardRedIcon
+                      : AppColors.cardGreenIcon,
                   borderRadius: BorderRadius.circular(AppDimensions.radiusXL),
                 ),
                 //stock
@@ -380,8 +446,6 @@ Widget build_product_item(
               ],
             ),
           ),
-
-        // // now quantity will appear if someone click on add button
       ],
     ),
   );

@@ -21,6 +21,10 @@ class Newsalecontroller extends GetxController {
   // cart items
   final RxList<CartItem> cartItems = <CartItem>[].obs;
 
+  // get total price from cart
+  double get totalPrice =>
+      cartItems.fold<double>(0, (sum, item) => sum + item.totalPrice);
+
   var products = <SaleProductItem>[
     SaleProductItem(
       id: '1',
@@ -123,28 +127,3 @@ class Newsalecontroller extends GetxController {
   }
 }
 // bottom modewl
-
-class CartBottomSheet extends StatelessWidget {
-  const CartBottomSheet({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 300,
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(25),
-        ),
-      ),
-      child: const Center(
-        child: Text(
-          "Cart Summary",
-          style: TextStyle(fontSize: 22),
-        ),
-      ),
-    );
-  }
-}
