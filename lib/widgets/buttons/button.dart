@@ -17,19 +17,24 @@ Widget customButton(
               strokeWidth: 2.5,
               valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
             ),
-          ):Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Text(
-          title,
-          style: AppTypography.button.copyWith(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
+          )
+        : Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                title,
+                style: AppTypography.button.copyWith(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(width: AppTheme.spacingSM),
+              const Icon(
+                Icons.arrow_forward_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
+            ],
           ),
-        ),
-        const SizedBox(width: AppTheme.spacingSM),
-        const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 20),
-      ],
-    ),
   );
 }
