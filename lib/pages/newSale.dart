@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_instance/src/extension_instance.dart';
 import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
+import 'package:go_router/go_router.dart';
 import 'package:sellora/controller/newSale.controller.dart';
 import 'package:sellora/utils/theme/app_theme.dart';
 import 'package:sellora/widgets/appbar.dart';
 import 'package:sellora/widgets/horizontalList_cate.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:sellora/widgets/searchBar.dart';
 
 class Newsale extends StatelessWidget {
@@ -124,9 +124,21 @@ class Newsale extends StatelessWidget {
 
               Obx(() {
                 final hasItems = controller.cartItems.isNotEmpty;
+                const double containerHeight = 54.0;
+                const double horizontalPadding = 6.0;
+                const double iconSize = 40.0;
+                final double collapsedWidth =
+                    iconSize +
+                    (horizontalPadding * 2) +
+                    (AppDimensions.borderWidth * 2);
 
                 return LayoutBuilder(
                   builder: (context, constraints) {
+                    final double expandedContentWidth =
+                        (constraints.maxWidth - collapsedWidth)
+                            .clamp(0.0, double.infinity)
+                            .toDouble();
+
                     return Align(
                       alignment: Alignment.centerLeft,
                       child: Stack(
@@ -134,11 +146,15 @@ class Newsale extends StatelessWidget {
                         children: [
                           // Main animated white container
                           AnimatedContainer(
-                            duration: const Duration(milliseconds: 450),
-                            curve: Curves.easeInOutCubic,
-                            height: 54,
-                            width: hasItems ? constraints.maxWidth : 64,
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            duration: const Duration(milliseconds: 420),
+                            curve: Curves.easeOutCubic,
+                            height: containerHeight,
+                            width: hasItems
+                                ? constraints.maxWidth
+                                : collapsedWidth,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: horizontalPadding,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(
@@ -150,13 +166,12 @@ class Newsale extends StatelessWidget {
                               ),
                               boxShadow: AppTheme.cardShadow,
                             ),
-
                             child: Row(
                               children: [
                                 // Shopping bag icon - always visible
                                 Container(
-                                  height: 40,
-                                  width: 40,
+                                  height: iconSize,
+                                  width: iconSize,
                                   decoration: BoxDecoration(
                                     color: AppColors.ambientHaloRing,
                                     borderRadius: BorderRadius.circular(100),
@@ -171,34 +186,36 @@ class Newsale extends StatelessWidget {
                                   ),
                                 ),
 
-                                // Animated content
+                                // Smooth curtain-revealed cart summary & checkout
                                 Expanded(
-                                  child: ClipRect(
-                                    child: AnimatedSwitcher(
-                                      duration: const Duration(
-                                        milliseconds: 350,
-                                      ),
-                                      switchInCurve: Curves.easeOutCubic,
-                                      switchOutCurve: Curves.easeInCubic,
-
-                                      transitionBuilder: (child, animation) {
-                                        return FadeTransition(
-                                          opacity: animation,
-                                          child: SlideTransition(
-                                            position: Tween<Offset>(
-                                              begin: const Offset(0.15, 0),
-                                              end: Offset.zero,
-                                            ).animate(animation),
-                                            child: child,
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(
+                                      AppDimensions.radiusXL -
+                                          horizontalPadding,
+                                    ),
+                                    child: OverflowBox(
+                                      alignment: Alignment.centerLeft,
+                                      minWidth: expandedContentWidth,
+                                      maxWidth: expandedContentWidth,
+                                      child: IgnorePointer(
+                                        ignoring: !hasItems,
+                                        child: AnimatedOpacity(
+                                          opacity: hasItems ? 1.0 : 0.0,
+                                          duration: Duration(
+                                            milliseconds: hasItems ? 280 : 160,
                                           ),
-                                        );
-                                      },
-
-                                      child: hasItems
-                                          ? Row(
-                                              key: const ValueKey(
-                                                'cart-content',
-                                              ),
+                                          curve: hasItems
+                                              ? Curves.easeOut
+                                              : Curves.easeIn,
+                                          child: AnimatedSlide(
+                                            offset: hasItems
+                                                ? Offset.zero
+                                                : const Offset(-0.04, 0),
+                                            duration: const Duration(
+                                              milliseconds: 340,
+                                            ),
+                                            curve: Curves.easeOutCubic,
+                                            child: Row(
                                               children: [
                                                 const SizedBox(
                                                   width: AppTheme.spacingSM,
@@ -207,6 +224,8 @@ class Newsale extends StatelessWidget {
                                                 // Price and items
                                                 Expanded(
                                                   child: Column(
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
                                                     mainAxisAlignment:
                                                         MainAxisAlignment
                                                             .center,
@@ -238,57 +257,68 @@ class Newsale extends StatelessWidget {
                                                 const SizedBox(width: 6),
 
                                                 // Checkout button
-                                                Container(
-                                                  height: 38,
-                                                  padding:
-                                                      const EdgeInsets.symmetric(
-                                                        horizontal: 10,
-                                                      ),
-                                                  alignment: Alignment.center,
-                                                  decoration: BoxDecoration(
-                                                    color: AppColors.primary,
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                          AppDimensions
-                                                              .radiusXL,
+                                                GestureDetector(
+                                                  onTap: () {
+                                                    context.push(
+                                                      '/check-out',
+                                                      extra:
+                                                          controller.totalPrice,
+                                                    );
+                                                  },
+                                                  child: Container(
+                                                    height: 38,
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          horizontal: 10,
                                                         ),
-                                                    border: Border.all(
-                                                      color: AppColors.border,
-                                                      width: AppDimensions
-                                                          .borderWidth,
+                                                    alignment: Alignment.center,
+                                                    decoration: BoxDecoration(
+                                                      color: AppColors.primary,
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            AppDimensions
+                                                                .radiusXL,
+                                                          ),
+                                                      border: Border.all(
+                                                        color: AppColors.border,
+                                                        width: AppDimensions
+                                                            .borderWidth,
+                                                      ),
+                                                      boxShadow:
+                                                          AppTheme.cardShadow,
                                                     ),
-                                                    boxShadow:
-                                                        AppTheme.cardShadow,
-                                                  ),
-                                                  child: Row(
-                                                    mainAxisSize:
-                                                        MainAxisSize.min,
-                                                    children: [
-                                                      Text(
-                                                        "Checkout",
-                                                        maxLines: 1,
-                                                        softWrap: false,
-                                                        style: AppTheme.h2
-                                                            .copyWith(
-                                                              color: AppColors
-                                                                  .textOnPrimary,
-                                                            ),
-                                                      ),
-                                                      const SizedBox(width: 5),
-                                                      Icon(
-                                                        Icons.arrow_forward,
-                                                        color: AppColors
-                                                            .textOnPrimary,
-                                                        size: 20,
-                                                      ),
-                                                    ],
+                                                    child: Row(
+                                                      mainAxisSize:
+                                                          MainAxisSize.min,
+                                                      children: [
+                                                        Text(
+                                                          "Checkout",
+                                                          maxLines: 1,
+                                                          softWrap: false,
+                                                          style: AppTheme.h2
+                                                              .copyWith(
+                                                                color: AppColors
+                                                                    .textOnPrimary,
+                                                              ),
+                                                        ),
+                                                        const SizedBox(
+                                                          width: 5,
+                                                        ),
+                                                        Icon(
+                                                          Icons.arrow_forward,
+                                                          color: AppColors
+                                                              .textOnPrimary,
+                                                          size: 20,
+                                                        ),
+                                                      ],
+                                                    ),
                                                   ),
                                                 ),
                                               ],
-                                            )
-                                          : const SizedBox(
-                                              key: ValueKey('empty-cart'),
                                             ),
+                                          ),
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -297,44 +327,67 @@ class Newsale extends StatelessWidget {
                           ),
 
                           // Cart count badge
-                          if (hasItems)
-                            Positioned(
-                              left: 38,
-                              top: 3,
-                              child:
-                                  Container(
-                                        alignment: Alignment.center,
-                                        height: 17,
-                                        width: 17,
-                                        decoration: BoxDecoration(
-                                          color: AppColors.primary,
-                                          borderRadius: BorderRadius.circular(
-                                            AppDimensions.radiusXL,
-                                          ),
-                                          border: Border.all(
-                                            color: AppColors.border,
-                                            width: AppDimensions.borderWidth,
-                                          ),
-                                          boxShadow: AppTheme.cardShadow,
-                                        ),
-                                        child: Text(
-                                          controller.cartItems.length
-                                              .toString(),
-                                          style: AppTheme.navLabel.copyWith(
-                                            color: AppColors.textOnPrimary,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      )
-                                      .animate()
-                                      .fadeIn(duration: 250.ms)
-                                      .scale(
-                                        begin: const Offset(0.5, 0.5),
-                                        end: const Offset(1, 1),
-                                        duration: 300.ms,
-                                        curve: Curves.easeOutBack,
+                          Positioned(
+                            left: 34,
+                            top: 2,
+                            child: IgnorePointer(
+                              child: AnimatedScale(
+                                scale: hasItems ? 1.0 : 0.0,
+                                duration: const Duration(milliseconds: 280),
+                                curve: hasItems
+                                    ? Curves.easeOutBack
+                                    : Curves.easeInCubic,
+                                child: AnimatedOpacity(
+                                  opacity: hasItems ? 1.0 : 0.0,
+                                  duration: const Duration(milliseconds: 200),
+                                  child: Container(
+                                    alignment: Alignment.center,
+                                    constraints: const BoxConstraints(
+                                      minHeight: 18,
+                                      minWidth: 18,
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primary,
+                                      borderRadius: BorderRadius.circular(
+                                        AppDimensions.radiusXL,
                                       ),
+                                      border: Border.all(
+                                        color: AppColors.border,
+                                        width: AppDimensions.borderWidth,
+                                      ),
+                                      boxShadow: AppTheme.cardShadow,
+                                    ),
+                                    child: AnimatedSwitcher(
+                                      duration: const Duration(
+                                        milliseconds: 180,
+                                      ),
+                                      transitionBuilder: (child, animation) =>
+                                          ScaleTransition(
+                                            scale: animation,
+                                            child: FadeTransition(
+                                              opacity: animation,
+                                              child: child,
+                                            ),
+                                          ),
+                                      child: Text(
+                                        controller.cartItems.length.toString(),
+                                        key: ValueKey(
+                                          controller.cartItems.length,
+                                        ),
+                                        style: AppTheme.navLabel.copyWith(
+                                          color: AppColors.textOnPrimary,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ),
+                          ),
                         ],
                       ),
                     );

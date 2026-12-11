@@ -11,6 +11,7 @@ import 'package:sellora/binding/signin.binding.dart';
 import 'package:sellora/binding/signup.binding.dart';
 import 'package:sellora/pages/addExpense.dart';
 import 'package:sellora/pages/addProduct.dart';
+import 'package:sellora/pages/checkOut.dart';
 import 'package:sellora/pages/homePage.dart';
 import 'package:sellora/pages/newSale.dart';
 import 'package:sellora/pages/product_list..dart';
@@ -94,7 +95,7 @@ final GoRouter appRouter = GoRouter(
       },
     ),
     //sales history
-        GoRoute(
+    GoRoute(
       path: '/sales-history',
       name: 'salesHistory',
       builder: (context, state) {
@@ -103,7 +104,7 @@ final GoRouter appRouter = GoRouter(
       },
     ),
     //new sale
-            GoRoute(
+    GoRoute(
       path: '/new-sale',
       name: 'newSale',
       builder: (context, state) {
@@ -112,19 +113,25 @@ final GoRouter appRouter = GoRouter(
       },
     ),
 
-
-
-
     // product  lists
-    
-       GoRoute(
+    GoRoute(
       path: '/product-list',
       name: 'ProductList',
       builder: (context, state) {
-     ProductListbinding(). dependencies();
+        ProductListbinding().dependencies();
         return ProductList();
       },
     ),
-       
+    //checkout
+    GoRoute(
+      path: '/check-out',
+      name:'checkout',
+      builder: (context, state) {
+        final amount = state.extra as double;
+              Newsalebinding().dependencies();
+
+        return Checkout(amount: amount.toString());
+      },
+    ),
   ],
 );
